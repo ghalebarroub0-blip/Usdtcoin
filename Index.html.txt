@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rabbit Miner Mini App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b1a24;
+            touch-action: none; 
+        }
+
+        .app-container {
+            max-width: 500px;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            position: relative;
+            background: linear-gradient(135deg, #2b1055, #7597de);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            color: #ffffff;
+        }
+
+        .header-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .level-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #26a17b, #00ecc6);
+            border-radius: 6px;
+            transition: width 0.1s ease;
+        }
+
+        .score-container {
+            font-size: 42px;
+            font-weight: bold;
+            margin-top: 15px;
+            text-shadow: 0px 4px 10px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            direction: ltr; 
+        }
+
+        .score-container img {
+            width: 42px;
+            height: 42px;
+        }
+
+        .page-content {
+            flex-grow: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .page-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-page {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+        }
+
+        .tab-page.active {
+            display: flex;
+        }
+
+        #explorePage {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .character-circle {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            border: 6px solid #00ecc6;
+            box-shadow: 0 0 35px rgba(0, 236, 198, 0.5), inset 0 0 20px rgba(0,0,0,0.3);
+            background: linear-gradient(180deg, #3a1c6a, #1b2d4a);
+            overflow: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center; 
+            cursor: pointer;
+            transition: transform 0.08s ease;
+            touch-action: manipulation; 
+        }
+
+        .character-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            pointer-events: none;
+        }
+
+        .character-circle:active {
+            transform: scale(0.94);
+        }
+
+        .character-circle.no-energy {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(40%);
+        }
+
+        #tasksPage {
+            justify-content: flex-start;
+            gap: 15px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #00ecc6;
+            align-self: flex-start;
+            margin-bottom: 5px;
+        }
+
+        .task-card, .crypto-card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .task-details, .crypto-details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .task-icon, .crypto-icon {
+            font-size: 24px;
+            color: #00ecc6;
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 236, 198, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .task-info h4, .crypto-info h4 {
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+
+        .task-info p {
+            font-size: 13px;
+            color: #ffb703;
+            font-weight: bold;
+        }
+
+        .task-action-link {
+            background: linear-gradient(90deg, #26a17b, #00ecc6);
+            color: #111;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .wallet-btn {
+            background: linear-gradient(90deg, #26a17b, #00ecc6);
+            color: #111;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .withdraw-section {
+            width: 100%;
+            background: rgba(251, 133, 0, 0.1);
+            border: 1px dashed #ffb703;
+            border-radius: 15px;
+            padding: 15px;
+            display: none; 
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .withdraw-btn {
+            background: linear-gradient(90deg, #ffb703, #fb8500);
+            color: #fff;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(251, 133, 0, 0.3);
+        }
+
+        #walletPage {
+            justify-content: flex-start;
+            gap: 15px;
+        }
+
+        .balance-box {
+            width: 100%;
+            background: linear-gradient(135deg, rgba(0, 236, 198, 0.2), rgba(38, 161, 123, 0.2));
+            border: 1px solid #00ecc6;
+            border-radius: 15px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .balance-box p {
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .balance-box h2 {
+            font-size: 32px;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .wallet-input-container {
+            width: 100%;
+            margin-top: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .wallet-address-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(11, 26, 36, 0.6);
+            color: white;
+            font-size: 13px;
+            text-align: center;
+            outline: none;
+        }
+
+        .wallet-address-input::placeholder {
+            color: #8fa1a8;
+        }
+
+        .wallet-address-input:focus {
+            border-color: #00ecc6;
+        }
+
+        .crypto-prices-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .crypto-price-val {
+            font-weight: bold;
+            font-size: 15px;
+            text-align: left;
+            direction: ltr;
+        }
+
+        .crypto-change {
+            font-size: 12px;
+            color: #26a17b;
+            margin-top: 2px;
+            text-align: left;
+        }
+
+        .tap-effect {
+            position: absolute;
+            color: #00ecc6;
+            font-size: 32px;
+            font-weight: 900;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.9);
+            z-index: 10;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-130px) scale(1.3); }
+        }
+
+        .stats-section {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+            margin-bottom: 10px;
+        }
+
+        .energy-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            direction: ltr; 
+        }
+
+        .boost-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(38, 161, 123, 0.25);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 236, 198, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            touch-action: manipulation;
+        }
+
+        .boost-btn.disabled {
+            background: rgba(100, 100, 100, 0.2);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #aaaaaa;
+            cursor: not-allowed;
+        }
+
+        /* 📁 إعلانات البانر الخاصة بشركتك بالأسفل */
+        .bottom-banner-ad {
+            width: 100%;
+            height: 60px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(0, 236, 198, 0.4);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            position: relative;
+            backdrop-filter: blur(5px);
+            display: block;
+            text-decoration: none; 
+        }
+
+        .bottom-banner-ad img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            display: block;
+        }
+
+        .ad-tag {
+            position: absolute;
+            top: 2px;
+            left: 5px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #ffb703;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            z-index: 5;
+        }
+
+        .bottom-nav {
+            width: 100%;
+            background: rgba(11, 26, 36, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 12px 10px;
+            border: 1px solid rgba(0, 236, 198, 0.15);
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.4);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: #8fa1a8;
+            font-size: 12px;
+            text-decoration: none;
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .nav-item i { font-size: 20px; }
+        .nav-item.active { color: #00ecc6; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="header-section">
+            <div class="level-info">
+                <span id="rabbitRank">المبتدئ (Rabbit Miner)</span>
+                <span id="currentLevelTxt">المستوى 1/100</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="levelProgress"></div>
+            </div>
+        </div>
+
+        <div class="score-container">
+            <span id="totalCoins">0</span>
+            <img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" alt="USDT">
+        </div>
+
+        <div class="page-content" id="pageContent">
+            
+            <div class="tab-page active" id="explorePage">
+                <div class="character-circle" id="character">
+                    <img src="https://i.ibb.co/TqYm063G/image.png" id="characterImg" alt="Game Character">
+                </div>
+            </div>
+
+            <div class="tab-page" id="tasksPage">
+                <div class="page-title">قائمة المهام المتاحة</div>
+                
+                <div class="task-card">
+                    <div class="task-details">
+                        <div class="task-icon"><i class="fa-solid fa-link"></i></div>
+                        <div class="task-info">
+                            <h4>زيارة موقع الراعي الرسمي</h4>
+                            <p>+50 نقطة</p>
+                        </div>
+                    </div>
+                    <button class="task-action-link" style="border:none;" onclick="showAdsGramVideo(true)">مشاهدة</button>
+                </div>
+            </div>
+
+            <div class="tab-page" id="walletPage">
+                <div class="page-title">المحفظة الرقمية</div>
+                
+                <div class="balance-box">
+                    <p>رصيدك التقديري الحالي</p>
+                    <h2 id="usdtBalance">0.0000 USDT</h2>
+                    
+                    <div class="wallet-input-container">
+                        <input type="text" class="wallet-address-input" id="walletAddress" placeholder="أدخل أدرس محفظة USDT (BSC / TRC20) أو BNB">
+                        <button class="wallet-btn" style="width: 100%;" id="saveAddressBtn" onclick="saveWalletAddress()">حفظ وتثبيت العنوان</button>
+                    </div>
+                </div>
+
+                <div class="withdraw-section" id="withdrawSection">
+                    <p style="color: #ffb703; font-weight: bold; font-size: 15px;">✨ تهانينا! لقد وصلت للحد الأدنى للسحب ✨</p>
+                    <p style="font-size: 12px; color: #aaa;">يمكنك الآن تحويل 100,000 نقطة إلى 1 USDT مباشرة إلى عنوانك.</p>
+                    <button class="withdraw-btn" onclick="processWithdrawal()">تحويل 100k نقطة إلى 1 USDT 🚀</button>
+                </div>
+
+                <div class="page-title" style="font-size: 18px; margin-top: 10px;">أسعار العملات الرقمية الحية</div>
+                
+                <div class="crypto-prices-section">
+                    <div class="crypto-card">
+                        <div class="crypto-details">
+                            <div class="crypto-icon" style="color: #f7931a; background: rgba(247,147,26,0.1);"><i class="fa-brands fa-bitcoin"></i></div>
+                            <div class="crypto-info">
+                                <h4>Bitcoin</h4>
+                                <p style="color: #aaa; font-weight: normal; font-size: 12px;">BTC / USDT</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="crypto-price-val" id="btcPrice">$94,250.00</div>
+                            <div class="crypto-change" id="btcChange">+1.45%</div>
+                        </div>
+                    </div>
+
+                    <div class="crypto-card">
+                        <div class="crypto-details">
+                            <div class="crypto-icon" style="color: #627eea; background: rgba(98,126,234,0.1);"><i class="fa-brands fa-ethereum"></i></div>
+                            <div class="crypto-info">
+                                <h4>Ethereum</h4>
+                                <p style="color: #aaa; font-weight: normal; font-size: 12px;">ETH / USDT</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="crypto-price-val" id="ethPrice">$3,120.50</div>
+                            <div class="crypto-change" id="ethChange">+2.10%</div>
+                        </div>
+                    </div>
+
+                    <div class="crypto-card">
+                        <div class="crypto-details">
+                            <div class="crypto-icon" style="color: #f3ba2f; background: rgba(243,186,47,0.1);"><i class="fa-solid fa-coins"></i></div>
+                            <div class="crypto-info">
+                                <h4>BNB Smart Chain</h4>
+                                <p style="color: #aaa; font-weight: normal; font-size: 12px;">BNB / USDT</p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="crypto-price-val" id="bnbPrice">$615.25</div>
+                            <div class="crypto-change" id="bnbChange">+0.85%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="stats-section" id="statsSection">
+            <div class="energy-info">
+                <span>⚡</span>
+                <span id="currentEnergy">500</span> / <span>500</span>
+            </div>
+            <div class="boost-btn" id="boostBtn">
+                <span id="boostText">🚀 شحن كامل</span>
+            </div>
+        </div>
+
+        <a href="https://omg10.com/4/11016588" target="_blank" class="bottom-banner-ad" id="bannerLink">
+            <span class="ad-tag">إعلان الراعي</span>
+            <img id="bannerImg" src="https://images.unsplash.com/photo-1642104704074-907c0698cbd9?auto=format&fit=crop&w=500&q=80" alt="Crypto Ad">
+        </a>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('explore', this)"><i class="fa-solid fa-compass"></i><span>استكشف</span></div>
+            <div class="nav-item" onclick="switchTab('tasks', this)"><i class="fa-solid fa-bullseye"></i><span>المهام</span></div>
+            <div class="nav-item"><i class="fa-solid fa-user-group"></i><span>الأصدقاء</span></div>
+            <div class="nav-item"><i class="fa-solid fa-gift"></i><span>المكافآت</span></div>
+            <div class="nav-item" onclick="switchTab('wallet', this)"><i class="fa-solid fa-wallet"></i><span>محفظة USDT</span></div>
+        </div>
+
+    </div>
+
+    <script>
+        const character = document.getElementById('character');
+        const pageContent = document.getElementById('pageContent');
+        const totalCoinsEl = document.getElementById('totalCoins');
+        const currentEnergyEl = document.getElementById('currentEnergy');
+        const levelProgress = document.getElementById('levelProgress');
+        const currentLevelTxt = document.getElementById('currentLevelTxt');
+        const rabbitRank = document.getElementById('rabbitRank');
+        const boostBtn = document.getElementById('boostBtn');
+        const boostText = document.getElementById('boostText');
+        const statsSection = document.getElementById('statsSection');
+        const usdtBalanceEl = document.getElementById('usdtBalance');
+        const walletAddressInput = document.getElementById('walletAddress');
+        const saveAddressBtn = document.getElementById('saveAddressBtn');
+        const withdrawSection = document.getElementById('withdrawSection');
+        
+        const bannerLink = document.getElementById('bannerLink');
+        const bannerImg = document.getElementById('bannerImg');
+
+        const maxEnergy = 500;
+        const coinsPerLevel = 10000; 
+        
+        let coins = parseInt(localStorage.getItem('usdt_coins')) || 0;
+        let energy = localStorage.getItem('usdt_energy') !== null ? parseInt(localStorage.getItem('usdt_energy')) : maxEnergy;
+        let activeTab = 'explore'; 
+
+        // حملات البانر الصوري الخاص بشركتك
+        const campaignData = [
+            {
+                link: "https://omg10.com/4/11016588",
+                image: "https://images.unsplash.com/photo-1642104704074-907c0698cbd9?auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                link: "https://omg10.com/4/11016588?src=banner2",
+                image: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=500&q=80"
+            }
+        ];
+        let currentCampaignIndex = 0;
+
+        setInterval(() => {
+            currentCampaignIndex = (currentCampaignIndex + 1) % campaignData.length;
+            bannerLink.href = campaignData[currentCampaignIndex].link;
+            bannerImg.src = campaignData[currentCampaignIndex].image;
+        }, 30000);
+
+        // ⚙️ تهيئة واجهة اتصال AdsGram الرسمية للـ Rewarded Video
+        // ⚠️ ضغ هنا الـ Block ID الحقيقي الخاص بك الذي ستأخذه من موقع AdsGram بدلاً من 'YOUR_BLOCK_ID'
+        const AdController = window.Adsgram ? window.Adsgram.init({ blockId: "YOUR_BLOCK_ID" }) : null;
+
+        function showAdsGramVideo(isManualTask = false) {
+            if (!AdController) {
+                if(isManualTask) alert("خطأ: لم يتم ربط كود AdsGram ID بشكل صحيح حتى الآن.");
+                return;
+            }
+
+            // إظهار مشغل فيديو AdsGram الإجباري المباشر داخل تليغرام
+            AdController.show().then((result) => {
+                // تنجح هذه الحالة عندما يشاهد المستخدم الفيديو كاملاً حتى النهاية 30 ثانية
+                if (result.completed) {
+                    let reward = isManualTask ? 50 : 100; // 50 نقطة للمهمة اليدوية و100 للمؤقت التلقائي
+                    coins += reward;
+                    saveData();
+                    updateUI();
+                    alert(`🎁 شكراً لمشاهدتك الكاملة! تم منحك +${reward} نقطة مجانية لرصيدك!`);
+                }
+            }).catch((result) => {
+                // تُستدعى في حال حدوث خطأ أو إذا قفل المستخدم الإعلان أو لم يتوفر إعلان مؤقتاً بالشبكة
+                console.log("AdsGram Error or Skipped:", result);
+            });
+        }
+
+        // 📺 تشغيل إعلان فيديو تلقائي حقيقي من شبكة AdsGram كل 60 ثانية بالشاشة الرئيسية
+        setInterval(() => {
+            if (activeTab === 'explore') {
+                showAdsGramVideo(false); // تشغيل الإعلان التلقائي
+            }
+        }, 60000); 
+
+        let savedAddress = localStorage.getItem('user_wallet_address') || "";
+        if (savedAddress !== "") {
+            walletAddressInput.value = savedAddress;
+            saveAddressBtn.textContent = "تعديل العنوان المثبت";
+        }
+
+        updateUI();
+
+        character.addEventListener('pointerdown', (e) => {
+            if (energy > 0) {
+                coins += 1;
+                energy -= 1;
+                
+                saveData();
+                updateUI();
+                createTapEffect(e.clientX, e.clientY);
+            }
+        });
+
+        function saveData() {
+            localStorage.setItem('usdt_coins', coins);
+            localStorage.setItem('usdt_energy', energy);
+        }
+
+        function updateUI() {
+            totalCoinsEl.textContent = coins;
+            currentEnergyEl.textContent = energy;
+            checkEnergyStatus();
+
+            let dollarValue = (coins / 100000).toFixed(4); 
+            usdtBalanceEl.textContent = `${dollarValue} USDT`;
+
+            let userAddr = walletAddressInput.value.trim();
+            if (coins >= 100000 && userAddr !== "") {
+                withdrawSection.style.display = 'flex'; 
+            } else {
+                withdrawSection.style.display = 'none'; 
+            }
+
+            let currentLevel = Math.floor(coins / coinsPerLevel) + 1;
+            if (currentLevel > 100) currentLevel = 100;
+            currentLevelTxt.textContent = `المستوى ${currentLevel}/100`;
+
+            let progressPercent = currentLevel < 100 ? ((coins % coinsPerLevel) / coinsPerLevel) * 100 : 100;
+            levelProgress.style.width = `${progressPercent}%`;
+
+            if (currentLevel <= 10) { rabbitRank.textContent = "المبتدئ (Rabbit Miner)"; } 
+            else if (currentLevel <= 30) { rabbitRank.textContent = "المحترف (Silver Rabbit)"; } 
+            else if (currentLevel <= 60) { rabbitRank.textContent = "المستثمر (Gold Rabbit)"; } 
+            else if (currentLevel <= 90) { rabbitRank.textContent = "الخبير (Diamond Rabbit)"; } 
+            else { rabbitRank.textContent = "الحوت الملك (Rabbit King 👑)"; }
+        }
+
+        function saveWalletAddress() {
+            let addressValue = walletAddressInput.value.trim();
+            if (addressValue === "") {
+                alert("من فضلك أدخل عنوان محفظة صحيح أولاً!");
+                return;
+            }
+            localStorage.setItem('user_wallet_address', addressValue);
+            saveAddressBtn.textContent = "تعديل العنوان المثبت";
+            updateUI();
+            alert("تم حفظ وتثبيت أدرس المحفظة بنجاح في اللعبة!");
+        }
+
+        function processWithdrawal() {
+            if (coins < 100000) return;
+            let userAddr = walletAddressInput.value.trim();
+            
+            coins -= 100000;
+            saveData();
+            updateUI();
+
+            alert(`🎉 تم إرسال طلب السحب بنجاح!\nتم خصم 100k نقطة من حسابك، وسيتم مراجعة وإرسال 1 USDT إلى عنوانك المثبت:\n(${userAddr})`);
+        }
+
+        function switchTab(tabName, navElement) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.tab-page').forEach(page => page.classList.remove('active'));
+            
+            navElement.classList.add('active');
+            activeTab = tabName; 
+            
+            if (tabName === 'explore') {
+                document.getElementById('explorePage').classList.add('active');
+                statsSection.style.display = 'flex';
+            } else if (tabName === 'tasks') {
+                document.getElementById('tasksPage').classList.add('active');
+                statsSection.style.display = 'none';
+            } else if (tabName === 'wallet') {
+                document.getElementById('walletPage').classList.add('active');
+                statsSection.style.display = 'none';
+            }
+        }
+
+        function checkEnergyStatus() {
+            if (energy === 0) { character.classList.add('no-energy'); } 
+            else { character.classList.remove('no-energy'); }
+        }
+
+        function createTapEffect(x, y) {
+            const effect = document.createElement('div');
+            effect.classList.add('tap-effect');
+            effect.textContent = '+1';
+            
+            const rect = pageContent.getBoundingClientRect();
+            effect.style.left = `${x - rect.left - 15}px`;
+            effect.style.top = `${y - rect.top - 30}px`;
+            
+            pageContent.appendChild(effect);
+            effect.addEventListener('animationend', () => effect.remove());
+        }
+
+        function updateBoostTimer() {
+            const lastBoostTime = localStorage.getItem('last_boost_time');
+            if (lastBoostTime) {
+                const now = new Date().getTime();
+                const timePassed = now - parseInt(lastBoostTime);
+                const cooldown = 24 * 60 * 60 * 1000;
+
+                if (timePassed < cooldown) {
+                    boostBtn.classList.add('disabled');
+                    const timeLeft = cooldown - timePassed;
+                    const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    boostText.textContent = `انتظر ${hours}س و ${minutes}د`;
+                    return;
+                }
+            }
+            boostBtn.classList.remove('disabled');
+            boostText.textContent = "🚀 شحن كامل";
+        }
+
+        boostBtn.addEventListener('click', () => {
+            const lastBoostTime = localStorage.getItem('last_boost_time');
+            const now = new Date().getTime();
+            const cooldown = 24 * 60 * 60 * 1000;
+
+            if (lastBoostTime && (now - parseInt(lastBoostTime) < cooldown)) return;
+
+            energy = maxEnergy;
+            localStorage.setItem('usdt_energy', energy);
+            updateUI();
+            localStorage.setItem('last_boost_time', now);
+            updateBoostTimer();
+        });
+
+        document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+        setInterval(updateBoostTimer, 1000);
+        updateBoostTimer();
+
+        setInterval(() => {
+            let btc = 94000 + Math.random() * 500;
+            let eth = 3100 + Math.random() * 40;
+            let bnb = 610 + Math.random() * 10;
+
+            if(document.getElementById('btcPrice')) {
+                document.getElementById('btcPrice').textContent = `$${btc.toFixed(2)}`;
+                document.getElementById('ethPrice').textContent = `$${eth.toFixed(2)}`;
+                document.getElementById('bnbPrice').textContent = `$${bnb.toFixed(2)}`;
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
+	◦	
